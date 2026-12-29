@@ -33,13 +33,15 @@ Run `bundle exec rake packages:matrix` from the integration workspace root
 when changing a package boundary or updating the vectors. The task builds the
 Ruby SDK into a fresh gem home, packs `@circt/core` locally and builds the
 Rust example against a local crate archive. The JavaScript and Rust programs
-produce MLIR bytecode. The Ruby frontend elaborates its own counter.
+produce MLIR bytecode. The Ruby frontend elaborates its own counter through
+FIRRTL. A fourth implementation reads a separate FIRRTL counter with a
+native clock and synchronous reset.
 
-All three designs run on the Rust interpreter, JIT, native compiler,
+All four designs run on the Rust interpreter, JIT, native compiler,
 Arcilator and Verilator through the same session API. The test checks the
 low and high clock phases against the [Ruby reference](https://github.com/circtio/circt-rb/blob/main/test/counter_vectors.rb)
 and the expected values in the shared vectors. The two widths currently
-exercise 30 combinations and 390 pin updates. Use the individual checks
+exercise 40 combinations and 520 pin updates. Use the individual checks
 above for a faster test of one frontend.
 
 ## Synchronous counter
