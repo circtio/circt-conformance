@@ -3,7 +3,7 @@ circuit Arithmetic:
   public module Arithmetic:
     input a: UInt<5>
     input b: UInt<8>
-    output sum: UInt<9>
+    output sum: UInt<9> @[math.rb 7:1]
     output quotient: UInt<5>
     output shifted: UInt<5>
     output less: UInt<1>
