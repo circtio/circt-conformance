@@ -58,5 +58,12 @@ jobs:
           bin=$(dirname "$firtool")
           echo "$bin" >> "$GITHUB_PATH"
           echo "LD_LIBRARY_PATH=$bin/../lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+      - name: Cache the pinned Scala compiler, Chisel and plugin
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/coursier/v1
+          key: chisel-${{ runner.os }}-${{ hashFiles('chisel/reference') }}
       - name: Recompute independent ChiselSim traces and check exact matches
+        env:
+          COURSIER_REPOSITORIES: 'https://repo.maven.apache.org/maven2|https://maven-central.storage-download.googleapis.com/maven2'
         run: chisel/reference --check
