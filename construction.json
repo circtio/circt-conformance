@@ -1,0 +1,162 @@
+{
+  "format": "circt.conformance.construction.v1",
+  "firrtl": "5.1.0",
+  "firtool": "firtool-1.143.0",
+  "cases": [
+    {
+      "request": {
+        "top": "Arithmetic",
+        "modules": [{
+          "name": "Arithmetic",
+          "ports": [
+            { "name": "a", "direction": "in", "width": 5 },
+            { "name": "b", "direction": "in", "width": 8 },
+            { "name": "sum", "direction": "out", "width": 9 },
+            { "name": "quotient", "direction": "out", "width": 5 },
+            { "name": "shifted", "direction": "out", "width": 5 },
+            { "name": "less", "direction": "out", "width": 1 },
+            { "name": "signed_quotient", "direction": "out", "width": 5 },
+            { "name": "remainder", "direction": "out", "width": 5 }
+          ],
+          "exprs": [
+            { "signal": [5, "a"] }, { "signal": [8, "b"] },
+            { "infix": [9, "+", 0, 1] },
+            { "infix": [5, "/", 0, 1] },
+            { "infix": [5, ">>", 0, 1] },
+            { "infix": [1, "slt", 0, 1] },
+            { "infix": [5, "divs", 0, 1] },
+            { "infix": [5, "mods", 0, 1] }
+          ],
+          "assigns": [
+            { "target": "sum", "expr": 2, "origin": ["math.rb", 7] },
+            { "target": "quotient", "expr": 3 },
+            { "target": "shifted", "expr": 4 },
+            { "target": "less", "expr": 5 },
+            { "target": "signed_quotient", "expr": 6 },
+            { "target": "remainder", "expr": 7 }
+          ]
+        }]
+      },
+      "files": ["math.rb"],
+      "latches": [],
+      "vectors": [
+        { "inputs": { "a": 31, "b": 0 }, "outputs": { "sum": 31, "quotient": 0, "shifted": 31, "less": 1, "signed_quotient": 0, "remainder": 0 } },
+        { "inputs": { "a": 16, "b": 31 }, "outputs": { "sum": 47, "quotient": 0, "shifted": 0, "less": 1, "signed_quotient": 16, "remainder": 0 } },
+        { "inputs": { "a": 29, "b": 2 }, "outputs": { "sum": 31, "quotient": 14, "shifted": 7, "less": 1, "signed_quotient": 31, "remainder": 31 } },
+        { "inputs": { "a": 15, "b": 255 }, "outputs": { "sum": 270, "quotient": 0, "shifted": 0, "less": 0, "signed_quotient": 17, "remainder": 0 } },
+        { "inputs": { "a": 31, "b": 32 }, "outputs": { "sum": 63, "quotient": 0, "shifted": 0, "less": 1, "signed_quotient": 0, "remainder": 0 } },
+        { "inputs": { "a": 25, "b": 35 }, "outputs": { "sum": 60, "quotient": 0, "shifted": 0, "less": 1, "signed_quotient": 30, "remainder": 31 } }
+      ]
+    },
+    {
+      "request": {
+        "top": "Accumulate",
+        "modules": [{
+          "name": "Accumulate",
+          "ports": [
+            { "name": "clock", "direction": "in", "width": 1 },
+            { "name": "rst_n", "direction": "in", "width": 1 },
+            { "name": "en", "direction": "in", "width": 1 },
+            { "name": "d", "direction": "in", "width": 5 },
+            { "name": "q", "direction": "out", "width": 5 }
+          ],
+          "exprs": [
+            { "signal": [5, "q"] }, { "signal": [5, "d"] }, { "signal": [1, "en"] },
+            { "infix": [6, "+", 0, 1] }
+          ],
+          "processes": [{
+            "clock": "clock", "reset": "rst_n", "reset_kind": "async",
+            "reset_active_low": true, "reset_values": { "q": "5" },
+            "statements": [{ "when": { "condition": 2,
+              "then": [{ "assign": { "target": "q", "expr": 3, "origin": ["controls.rb", 12] } }]
+            } }]
+          }]
+        }]
+      },
+      "files": ["controls.rb"],
+      "latches": [],
+      "vectors": [
+        { "inputs": { "clock": 0, "rst_n": 0, "en": 1, "d": 31 }, "outputs": { "q": 5 } },
+        { "inputs": { "clock": 1, "rst_n": 0, "en": 1, "d": 31 }, "commit": true, "outputs": { "q": 5 } },
+        { "inputs": { "clock": 0, "rst_n": 1, "en": 1, "d": 31 }, "outputs": { "q": 5 } },
+        { "inputs": { "clock": 1, "rst_n": 1, "en": 1, "d": 31 }, "commit": true, "outputs": { "q": 4 } },
+        { "inputs": { "clock": 0, "rst_n": 1, "en": 0, "d": 11 }, "outputs": { "q": 4 } },
+        { "inputs": { "clock": 1, "rst_n": 1, "en": 0, "d": 11 }, "commit": true, "outputs": { "q": 4 } },
+        { "inputs": { "clock": 0, "rst_n": 0, "en": 0, "d": 11 }, "outputs": { "q": 5 } }
+      ]
+    },
+    {
+      "request": {
+        "top": "Store",
+        "modules": [{
+          "name": "Store",
+          "ports": [
+            { "name": "clock", "direction": "in", "width": 1 },
+            { "name": "we", "direction": "in", "width": 1 },
+            { "name": "addr", "direction": "in", "width": 3 },
+            { "name": "d", "direction": "in", "width": 5 },
+            { "name": "q", "direction": "out", "width": 5 }
+          ],
+          "memories": [{ "name": "words", "width": 5, "depth": 3, "initial_data": ["17", "9", "27"] }],
+          "exprs": [
+            { "signal": [3, "addr"] }, { "signal": [5, "d"] }, { "signal": [1, "we"] },
+            { "memory_read": [5, "words", 0] }
+          ],
+          "write_ports": [{ "memory": "words", "clock": "clock", "addr": 0, "data": 1, "enable": 2 }],
+          "assigns": [{ "target": "q", "expr": 3 }]
+        }]
+      },
+      "files": [],
+      "latches": [],
+      "vectors": [
+        { "inputs": { "clock": 0, "we": 1, "addr": 0, "d": 29 }, "outputs": { "q": 17 } },
+        { "inputs": { "clock": 1, "we": 1, "addr": 0, "d": 29 }, "commit": true, "outputs": { "q": 29 } },
+        { "inputs": { "clock": 0, "we": 1, "addr": 4, "d": 31 }, "outputs": { "q": 0 } },
+        { "inputs": { "clock": 1, "we": 1, "addr": 4, "d": 31 }, "commit": true, "outputs": { "q": 0 } },
+        { "inputs": { "clock": 0, "we": 0, "addr": 0, "d": 0 }, "outputs": { "q": 29 } },
+        { "inputs": { "clock": 0, "we": 0, "addr": 1, "d": 0 }, "outputs": { "q": 9 } },
+        { "inputs": { "clock": 0, "we": 0, "addr": 2, "d": 0 }, "outputs": { "q": 27 } }
+      ]
+    },
+    {
+      "request": {
+        "top": "Pair",
+        "modules": [
+          {
+            "name": "Mix",
+            "parameters": [["mask", "5"]],
+            "ports": [
+              { "name": "pair_0", "direction": "in", "width": 4, "aggregate": "pair", "member": 0 },
+              { "name": "pair_1", "direction": "in", "width": 4, "aggregate": "pair", "member": 1 },
+              { "name": "key", "direction": "in", "width": 4, "default": "5" },
+              { "name": "result", "direction": "out", "width": 4 }
+            ],
+            "exprs": [
+              { "signal": [4, "pair_0"] }, { "signal": [4, "pair_1"] },
+              { "infix": [5, "+", 0, 1] }, { "signal": [4, "key"] }, { "infix": [5, "^", 2, 3] }
+            ],
+            "assigns": [{ "target": "result", "expr": 4 }]
+          },
+          {
+            "name": "Pair",
+            "ports": [
+              { "name": "x", "direction": "in", "width": 4 },
+              { "name": "y", "direction": "in", "width": 4 },
+              { "name": "q", "direction": "out", "width": 4 }
+            ],
+            "instances": [{ "name": "mix", "module_name": "Mix",
+              "connections": { "pair_0": "x", "pair_1": "y", "result": "q" }
+            }]
+          }
+        ]
+      },
+      "files": [],
+      "latches": [],
+      "vectors": [
+        { "inputs": { "x": 0, "y": 0 }, "outputs": { "q": 5 } },
+        { "inputs": { "x": 13, "y": 4 }, "outputs": { "q": 4 } },
+        { "inputs": { "x": 3, "y": 8 }, "outputs": { "q": 14 } }
+      ]
+    }
+  ]
+}

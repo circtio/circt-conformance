@@ -20,3 +20,5 @@ jobs:
           node-version: '22'
       - name: Check counter timing and wraparound
         run: node --test test/counter.test.mjs
+      - name: Check native construction vectors against integer and edge models
+        run: ruby --disable-gems test/construction_oracle.rb

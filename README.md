@@ -57,3 +57,49 @@ The two-bit case crosses zero. The five-bit case must progress past three.
 The pair catches both missing truncation and a hard-coded two-bit width.
 Each count is an unsigned integer represented exactly by JavaScript numbers.
 Add a new format identifier before changing the timing or numeric encoding.
+
+## Native construction
+
+[construction.json](construction.json) defines `circt.conformance.construction.v1`.
+Every case supplies the language-neutral `build` request, the expected source
+labels and latch names, and a sequence of pin values. The matching
+[annotated FIRRTL files](construction/) are the exact replay inputs for
+FIRRTL 5.1.0 and `firtool-1.143.0`.
+
+| Top | Checked behavior |
+| --- | --- |
+| `Arithmetic` | Unsigned widening, large shifts, signed comparison, division and remainder, including a zero divisor |
+| `Accumulate` | Active-low asynchronous reset, enable, hold and 5-bit wraparound |
+| `Store` | A 3-word initialized RAM, out-of-range addresses and writes on rising edges |
+| `Pair` | Hierarchy, vector ports, a specialized parameter and an omitted child input |
+
+Each request indexes expressions within a module, starting at zero. An
+expression can reference any earlier value. Literal and parameter values
+are decimal strings so clients can represent wide bit patterns exactly.
+`infix` checks the generator result width and inserts operand conversions.
+`binary` uses explicitly sized operands and an explicit result width.
+Every vector sets the listed input pins and checks the outputs after settling.
+A `commit` of `true` samples a rising edge before checking the outputs.
+
+The standalone oracle checks all 23 vectors using integer arithmetic and
+explicit clock transitions. Run it from this repository.
+
+```sh
+ruby --disable-gems test/construction_oracle.rb
+```
+
+Run these additional checks from a recursive `circt-workspace` checkout.
+The first runs the Ruby reference without any compiler. The second runs
+the Rust typed API and batched requests against the same expected files.
+The third requires the pinned compiler and Rust interpreter. It compiles
+independent Ruby generators, compares native output with the exact FIRRTL,
+and tests both circuits with the shared vectors.
+
+```sh
+ruby_bin="$(command -v ruby)"
+RHDL_MINIMAL_RUNTIME=1 PATH=/nonexistent "$ruby_bin" --disable-gems -Ilib \
+  packages/circt-conformance/test/construction.rb
+cargo run --locked --manifest-path packages/circt-host/Cargo.toml \
+  -p circt-builder --example conformance -- packages/circt-conformance
+bundle exec ruby packages/circt-conformance/test/construction.rb
+```
