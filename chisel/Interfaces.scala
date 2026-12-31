@@ -59,6 +59,16 @@ class Storage extends Module {
   val oldData = IO(Output(UInt(16.W)))
   val newData = IO(Output(UInt(16.W)))
   val asyncData = IO(Output(UInt(16.W)))
+  // A reusable one-entry configuration still sees the bus address.
+  // Chisel truncates both read and write indices to the only lane.
+  val oneWord = IO(Output(UInt(16.W)))
+  val oneLane = IO(Output(UInt(16.W)))
+  val single = Mem(1, UInt(16.W))
+  val lane = WireDefault(VecInit(0.U(16.W)))
+  when(we) { single.write(wr, d) }
+  lane(wr) := d
+  oneLane := lane(rd)
+  oneWord := single(rd)
   val asyncBank = Mem(8, Vec(2, UInt(8.W)))
   val writeFirst = SyncReadMem(8, Vec(2, UInt(8.W)), SyncReadMem.WriteFirst)
   when(we) {

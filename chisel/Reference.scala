@@ -148,7 +148,7 @@ object Reference extends App with ChiselSim {
       }
     }
   }
-  table("storage", "reset rd wr d mask en we old_data new_data async_data") { write =>
+  table("storage", "reset rd wr d mask en we old_data new_data async_data one_lane one_word") { write =>
     simulate(new Storage, chiselOpts=chisel, firtoolOpts=options, subdirectory=Some("storage")) { dut =>
       for (i <- 0 until 144) {
         val rd = random.nextInt(8)
@@ -166,7 +166,7 @@ object Reference extends App with ChiselSim {
         dut.we.poke(we.B)
         dut.clock.step(1)
         write(Seq[BigInt](flag(i==0), rd, wr, d, mask, flag(en), flag(we)) ++
-          sample(dut.oldData, dut.newData, dut.asyncData))
+          sample(dut.oldData, dut.newData, dut.asyncData, dut.oneLane, dut.oneWord))
       }
     }
   }
