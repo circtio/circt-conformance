@@ -110,6 +110,12 @@ module Construction
     unless RHDL.minimal_runtime?
       require 'circt/sim/rust'
       require 'circt/test'
+      fixture = JSON.parse(File.read(File.join(ROOT, 'specialization.json')))
+      raise 'Unknown specialization format' unless fixture.fetch('format') == 'circt.conformance.specialization.v1'
+
+      names = CIRCT::NativeCore.request('specialize', fixture.fetch('request')).fetch('names')
+      raise 'Changed specialization symbols' unless names == fixture.fetch('names')
+
       raise 'Unexpected firtool version' unless CIRCT::Verifier::RELEASE == corpus.fetch(:firtool)
     end
     corpus.fetch(:cases).each do |test|

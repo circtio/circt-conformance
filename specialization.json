@@ -1,0 +1,30 @@
+{
+  "format": "circt.conformance.specialization.v1",
+  "request": {
+    "top": 4,
+    "modules": [
+      {
+        "name": "leaf",
+        "generator": "WidthCell",
+        "parameters": {"width": 7, "enabled": true},
+        "memory_data": {"ram": [5, 6, 7]}
+      },
+      {"name": "container", "generator": "Container", "children": {"unit": 0}},
+      {
+        "name": "leaf",
+        "generator": "WidthCell",
+        "parameters": {"enabled": true, "width": 8},
+        "memory_data": {"ram": [5, 6, 7]}
+      },
+      {"name": "container", "generator": "Container", "children": {"unit": 2}},
+      {"name": "root", "children": {"a": 1, "b": 3}}
+    ]
+  },
+  "names": [
+    "leaf__2aa4556b9151",
+    "container__58f3781a2878",
+    "leaf__a7178ae7acf1",
+    "container__dcdf2a5114ba",
+    "root"
+  ]
+}

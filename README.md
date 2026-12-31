@@ -81,6 +81,12 @@ are decimal strings so clients can represent wide bit patterns exactly.
 Every vector sets the listed input pins and checks the outputs after settling.
 A `commit` of `true` samples a rising edge before checking the outputs.
 
+[`specialization.json`](specialization.json) fixes the symbol names of a
+hierarchy with two different leaf widths, a memory image and two parent
+bindings. The typed Rust API and the Ruby bridge check these names before
+running the construction cases. The fixture uses child-first indices so a
+frontend can supply the generator tree before generating any operations.
+
 The standalone oracle checks all 23 vectors using integer arithmetic and
 explicit clock transitions. Run it from this repository.
 
