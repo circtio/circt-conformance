@@ -129,3 +129,48 @@ class BinaryUtilities extends RawModule {
   converted := BinaryToGray(a)
   selected := MuxLookup(b, a)(Seq(0.U -> 42.U, 6.U -> 0.U, 7.U -> 99.U))
 }
+
+// Exercise retained grants across idle cycles and stalls, then compare the
+// differently gated latency of Pipe and ShiftRegister on accepted beats.
+class BurstControl extends Module {
+  val req = IO(Input(UInt(3.W)))
+  val data = IO(Input(UInt(24.W)))
+  val ready = IO(Input(Bool()))
+  val releaseMask = IO(Input(UInt(3.W)))
+  val grant = IO(Output(UInt(3.W)))
+  val chosen = IO(Output(UInt(2.W)))
+  val live = IO(Output(Bool()))
+  val stickyGrant = IO(Output(UInt(3.W)))
+  val stickyChosen = IO(Output(UInt(2.W)))
+  val stickyLive = IO(Output(Bool()))
+  val passed = IO(Output(Bool()))
+  val payload = IO(Output(UInt(8.W)))
+  val history = IO(Output(UInt(8.W)))
+  val index = IO(Output(UInt(4.W)))
+  val wrap = IO(Output(Bool()))
+
+  val beats = Module(new LockingRRArbiter(UInt(8.W), 3, 3, Some((b: UInt) => b(7)), initLastGrant = true))
+  val sticky = Module(new LockUntilReleaseRRArbiter(UInt(8.W), 3))
+  for (i <- 0 until 3) {
+    beats.io.in(i).valid := req(i)
+    beats.io.in(i).bits := data(8*i+7, 8*i)
+    sticky.io.in(i).valid := req(i)
+    sticky.io.in(i).bits := data(8*i+7, 8*i)
+    sticky.io.release(i) := releaseMask(i)
+  }
+  beats.io.out.ready := ready
+  sticky.io.out.ready := ready
+  grant := VecInit(beats.io.in.map(_.ready)).asUInt
+  chosen := beats.io.chosen
+  live := beats.io.out.valid
+  stickyGrant := VecInit(sticky.io.in.map(_.ready)).asUInt
+  stickyChosen := sticky.io.chosen
+  stickyLive := sticky.io.out.valid
+  val delayed = Pipe(beats.io.out.fire, beats.io.out.bits, 2)
+  passed := delayed.valid
+  payload := Mux(delayed.valid, delayed.bits, 0.U)
+  history := ShiftRegister(sticky.io.out.bits, 3, 0.U(8.W), sticky.io.out.fire)
+  val (offset, last) = Counter(2 until 14 by 3, enable = beats.io.out.fire)
+  index := offset
+  wrap := last
+}

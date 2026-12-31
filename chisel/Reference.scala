@@ -184,4 +184,25 @@ object Reference extends App with ChiselSim {
       }
     }
   }
+  table("burst", "reset req data ready releaseMask grant chosen live stickyGrant stickyChosen stickyLive passed payload history index wrap") { write =>
+    simulate(new BurstControl, chiselOpts=chisel, firtoolOpts=options, subdirectory=Some("burst")) { dut =>
+      val rng = new scala.util.Random(913L)
+      for (i <- 0 until 384) {
+        val reset = i == 0 || i == 39 || i == 217
+        val req = if (i < 18) 7 else if (i < 25) 0 else rng.nextInt(8)
+        val data = if (i < 25) 0x9e8f80 + i else rng.nextInt(1 << 24)
+        val ready = i % 11 < 8
+        val release = if (i < 25) (if (i == 13) 7 else 0) else rng.nextInt(8)
+        dut.reset.poke(reset.B)
+        dut.req.poke(req.U)
+        dut.data.poke(data.U)
+        dut.ready.poke(ready.B)
+        dut.releaseMask.poke(release.U)
+        dut.clock.step(1)
+        write(Seq[BigInt](flag(reset), req, data, flag(ready), release) ++
+          sample(dut.grant, dut.chosen, dut.live, dut.stickyGrant, dut.stickyChosen,
+                 dut.stickyLive, dut.passed, dut.payload, dut.history, dut.index, dut.wrap))
+      }
+    }
+  }
 }

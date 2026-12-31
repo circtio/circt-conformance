@@ -128,6 +128,7 @@ For clocked circuits, the observation follows the rising edge.
 | `storage` | Masked writes, asynchronous reads and defined old/new synchronous collisions |
 | `utilities` | Population counts, encoders, reversal, bit patterns, dynamic bit updates, vector generation, fill and selection |
 | `fifo`, `bypass`, `sram` | Round-robin grants and queue timing under stalls, flush, flow and pipe settings |
+| `burst` | Conditional three-beat locks, explicit release, stalls, a valid pipeline, enabled shift register and a strided counter |
 
 Run `chisel/reference --check` here with JDK 21, Coursier (`cs`), the
 pinned `firtool-1.162.0`, make, a C++ compiler and Verilator. The script uses
