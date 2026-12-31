@@ -141,3 +141,24 @@ Ruby generators on the reference simulator, interpreter, JIT, native
 compiler, Arcilator and Verilator. For a short check, prefix the command
 with `BACKENDS=ruby` and pass the trace name as the final argument.
 Consumers of the checked-in vectors need no Scala or Java installation.
+
+### Upstream API inventory
+
+[The inventory](chisel/surface.tsv) classifies the sources under `chisel3`,
+`chiseltest` and `circt` in the 7.17.0 source JAR. The reference script
+uses `sha256sum` and `unzip` to check the archive and its exact sorted file
+list, including exclusions. A version change requires reviewing the scopes
+and the integration workspace's capability matrix. These are source families.
+A file count cannot establish behavioral equivalence.
+
+* `-internal` covers private compiler implementation details.
+* `-experimental` covers opt-in experimental packages and debug intrinsics.
+  Public aliases such as ExtModule and the stable bit scans stay in scope.
+* `-deprecated` covers the old BlackBox API and compatibility mixins.
+* `-scala` covers Scala macros, ScalaTest adapters and the separate
+  ChiselTest compatibility layer. ChiselSim behavior is in scope.
+
+Each remaining key names a required capability in the workspace check.
+The simulation oracle independently exercises the designs listed above.
+The workspace checks additional features using hardware tests, the formal
+solver and exported artifacts.

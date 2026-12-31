@@ -10,6 +10,13 @@ tool=$(command -v firtool)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cd "$work"
+# Include the entire API source inventory, even files we deliberately
+# exclude from the Ruby API. An upstream change needs a scope review.
+sources=$(cs fetch --sources --intransitive org.chipsalliance:chisel_2.13:$version)
+echo "3a2f93c26ce9f5f1d4db1c3ef63e4d72c2943caaf60a0ffebc34cba3f2cbb726  $sources" | sha256sum --check
+unzip -Z1 "$sources" | grep -E '^(chisel3|circt|chiseltest)/.*[.]scala$' | LC_ALL=C sort > expected
+tail -n +2 "$source_dir/surface.tsv" | cut -f2 > actual
+diff -u expected actual
 compiler=$(cs fetch --classpath org.scala-lang:scala-compiler:$scala)
 libs=$(cs fetch --classpath org.chipsalliance:chisel_2.13:$version)
 plugin=$(cs fetch --classpath --intransitive org.chipsalliance:chisel-plugin_$scala:$version)
