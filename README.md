@@ -126,7 +126,7 @@ For clocked circuits, the observation follows the rising edge.
 | `accumulate` | Register enable, priority of a later load, synchronous reset |
 | `records` | Nested bundles, MixedVec, Vec indexing, enum encodings and flipped handshakes |
 | `storage` | Masked writes, asynchronous reads and defined old/new synchronous collisions |
-| `utilities` | Population counts, encoders, reversal, bit patterns, fill and selection |
+| `utilities` | Population counts, encoders, reversal, bit patterns, dynamic bit updates, vector generation, fill and selection |
 | `fifo`, `bypass`, `sram` | Round-robin grants and queue timing under stalls, flush, flow and pipe settings |
 
 Run `chisel/reference --check` here with JDK 21, Coursier (`cs`), the

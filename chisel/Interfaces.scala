@@ -109,6 +109,16 @@ class BinaryUtilities extends RawModule {
   val pattern = IO(Output(Bool()))
   val converted = IO(Output(UInt(8.W)))
   val selected = IO(Output(UInt(8.W)))
+  val updated = IO(Output(UInt(8.W)))
+  val progress = IO(Output(UInt(24.W)))
+  val matrix = IO(Output(UInt(36.W)))
+  val flags = IO(Output(UInt(4.W)))
+  val x = a(5,0)
+  updated := x.bitSet(b, a(1))
+  progress := VecInit.iterate(x, 4)(_ + 2.U).asUInt
+  matrix := VecInit.tabulate(2, 3) { (i,j) => x + (i*3+j).U }.asUInt
+  flags := Cat(PopCount.atLeast(2, x), PopCount.greaterThan(3, x),
+    PopCount.equalTo(4, x), a(1).implies(x(0)))
   ones := PopCount(a)
   binary := Mux(a.orR, PriorityEncoder(a), 0.U)
   one := UIntToOH(b, 8)

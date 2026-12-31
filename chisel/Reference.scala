@@ -150,14 +150,15 @@ object Reference extends App with ChiselSim {
       }
     }
   }
-  table("utilities", "a b ones binary one enc reverse fill pattern converted selected") { write =>
+  table("utilities", "a b ones binary one enc reverse fill pattern converted selected updated progress matrix flags") { write =>
     simulateRaw(new BinaryUtilities, chiselOpts=chisel, firtoolOpts=options, subdirectory=Some("utilities")) { dut =>
       for (a <- 0 until 256) {
         val b = random.nextInt(8)
         dut.a.poke(a.U)
         dut.b.poke(b.U)
         write(Seq[BigInt](a, b) ++ sample(dut.ones, dut.binary, dut.one, dut.enc,
-          dut.reverse, dut.fill, dut.pattern, dut.converted, dut.selected))
+          dut.reverse, dut.fill, dut.pattern, dut.converted, dut.selected,
+          dut.updated, dut.progress, dut.matrix, dut.flags))
       }
     }
   }
