@@ -174,3 +174,22 @@ class BurstControl extends Module {
   index := offset
   wrap := last
 }
+
+/** The two clocks never rise together. Settle-only rows check that a
+  * pulse on clear takes effect even when the sample clock stands still.
+  */
+class ClockTransfer extends Module {
+  val sampleClock = IO(Input(Clock()))
+  val clear = IO(Input(Bool()))
+  val enable = IO(Input(Bool()))
+  val data = IO(Input(UInt(8.W)))
+  val source = IO(Output(UInt(8.W)))
+  val captured = IO(Output(UInt(8.W)))
+  val delayed = IO(Output(UInt(8.W)))
+
+  source := RegEnable(data, 33.U(8.W), enable)
+  captured := withClockAndReset(sampleClock, clear.asAsyncReset) {
+    RegNext(source, 165.U(8.W))
+  }
+  delayed := RegNext(captured, 42.U(8.W))
+}

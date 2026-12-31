@@ -106,6 +106,26 @@ object Reference extends App with ChiselSim {
     }
   }
 
+  table("clocks", "edge reset clear enable data source captured delayed") { write =>
+    simulate(new ClockTransfer, chiselOpts=chisel, firtoolOpts=options, subdirectory=Some("clocks")) { dut =>
+      val rng = new scala.util.Random(336L)
+      for (i <- 0 until 192) {
+        val edge = Seq(1, 2, 1, 1, 2, 0, 0, 1, 2, 2, 1, 0)(i % 12)
+        val reset = i == 0 || i == 31 || i == 78 || i == 79
+        val clear = i == 0 || i % 24 == 5 || i == 82 || i == 92
+        val enable = rng.nextBoolean()
+        val data = rng.nextInt(256)
+        dut.reset.poke(reset.B)
+        dut.clear.poke(clear.B)
+        dut.enable.poke(enable.B)
+        dut.data.poke(data.U)
+        if (edge == 1) dut.clock.step(1)
+        if (edge == 2) dut.sampleClock.step(1)
+        write(Seq[BigInt](edge, flag(reset), flag(clear), flag(enable), data) ++
+          sample(dut.source, dut.captured, dut.delayed))
+      }
+    }
+  }
   table("records", "mode x y side index valid ready tag word lane accept") { write =>
     simulateRaw(new Routing, chiselOpts=chisel, firtoolOpts=options, subdirectory=Some("records")) { dut =>
       for (i <- 0 until 120) {

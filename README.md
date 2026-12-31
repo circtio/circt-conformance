@@ -118,12 +118,16 @@ widths for inference. The [Scala sources](chisel) independently describe
 the behavior of typed Ruby designs in the integration workspace. ChiselSim
 runs the hardware under Verilator. The TSV traces preserve decimal integers
 including signed results. Each row represents one settled observation.
-For clocked circuits, the observation follows the rising edge.
+For clocked circuits, the observation follows the rising edge unless
+the trace has an explicit `edge` column. In `clocks`, 1 advances the
+main clock, 2 advances the sample clock and 0 settles inputs without
+advancing either clock.
 
 | Trace | Checks |
 | --- | --- |
 | `arithmetic` | Signed wrapping and growing math, mixed products, minimum signed value, shifts and parity |
 | `accumulate` | Register enable, priority of a later load, synchronous reset |
+| `clocks` | Independent edges, interleaved sampling and asynchronous reset between edges |
 | `records` | Nested bundles, MixedVec, Vec indexing, enum encodings and flipped handshakes |
 | `storage` | Masked writes, asynchronous reads and defined old/new synchronous collisions |
 | `utilities` | Population counts, encoders, reversal, bit patterns, dynamic bit updates, vector generation, fill and selection |
