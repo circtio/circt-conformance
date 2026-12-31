@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Test tooling only. The SDK has no Java or Scala runtime dependency.
+set -euo pipefail
+cd "$(dirname "$0")"
+source_dir=$PWD
+version=7.17.0
+scala=2.13.18
+tool=$(command -v firtool)
+"$tool" --version | grep -Eq '^CIRCT firtool-1[.]162[.]0(-|$)' || { echo 'Expected firtool-1.162.0' >&2; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+compiler=$(cs fetch --classpath org.scala-lang:scala-compiler:$scala)
+libs=$(cs fetch --classpath org.chipsalliance:chisel_2.13:$version)
+plugin=$(cs fetch --classpath --intransitive org.chipsalliance:chisel-plugin_$scala:$version)
+jvm=(java -XX:ActiveProcessorCount=2 -Xmx1g)
+export MAKEFLAGS=-j2
+"${jvm[@]}" -cp "$compiler" scala.tools.nsc.Main -cp "$libs" -Xplugin:"$plugin" "$source_dir"/*.scala
+mkdir traces
+"${jvm[@]}" -cp ".:$libs" Reference "$tool" "$work/traces"
+case "${1:---check}" in
+  --check) diff -ru "$source_dir/traces" traces ;;
+  --write) mkdir -p "$source_dir/traces"; cp traces/*.tsv "$source_dir/traces/" ;;
+  *) echo "Usage: $0 [--write|--check]" >&2; exit 2 ;;
+esac
+wc -l traces/*.tsv

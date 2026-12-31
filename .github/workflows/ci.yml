@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, codex/native-core]
+    branches: [main, codex/chisel-parity, codex/native-core]
   pull_request:
   workflow_dispatch:
 
@@ -22,3 +22,41 @@ jobs:
         run: node --test test/counter.test.mjs
       - name: Check native construction vectors against integer and edge models
         run: ruby --disable-gems test/construction_oracle.rb
+
+  chisel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: coursier/setup-action@v1
+        with:
+          version: '2.1.17'
+          apps: ''
+      - name: Install Verilator and the checked FIRRTL compiler
+        run: |
+          set -euo pipefail
+          pkg="$RUNNER_TEMP/verilator.deb"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://snapshot.debian.org/file/86236efac42b01d92aa500dad14d8a5678cf90dc \
+            --output "$pkg"
+          echo "e387099b34343ee76d3322e3cc86b3059d65c716e1d3fb2469fc366d52f9b596  $pkg" | sha256sum --check
+          dpkg-deb --extract "$pkg" "$RUNNER_TEMP/verilator"
+          echo "$RUNNER_TEMP/verilator/usr/bin" >> "$GITHUB_PATH"
+          archive="$RUNNER_TEMP/circt.tar.gz"
+          root="$RUNNER_TEMP/circt"
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/llvm/circt/releases/download/firtool-1.162.0/circt-full-shared-linux-x64.tar.gz -o "$archive"
+          echo "6be43434f1fe1ed2f4438e820e3cd636fac551df7090d90db258f0ba223d1de9  $archive" | sha256sum --check
+          mkdir "$root"
+          tar -xzf "$archive" -C "$root"
+          firtool=$(find "$root" -path '*/bin/firtool' -print -quit)
+          test -x "$firtool"
+          bin=$(dirname "$firtool")
+          echo "$bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$bin/../lib:${LD_LIBRARY_PATH:-}" >> "$GITHUB_ENV"
+      - name: Recompute independent ChiselSim traces and check exact matches
+        run: chisel/reference --check

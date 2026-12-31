@@ -1,0 +1,21 @@
+{
+  "format": "circt.construction.v2",
+  "top": "Widths",
+  "modules": [
+    {
+      "name": "Widths",
+      "items": [
+        {"op":"input", "name":"a", "type":{"kind":"uint","width":8}},
+        {"op":"input", "name":"b", "type":{"kind":"uint","width":8}},
+        {"op":"output", "name":"wrapped", "type":{"kind":"uint"}},
+        {"op":"output", "name":"full", "type":{"kind":"uint"}},
+        {"op":"prim", "name":"add_wrap", "args":[0,1], "loc":["adder.rb",6]},
+        {"op":"prim", "name":"add", "args":[0,1], "loc":["adder.rb",7]}
+      ],
+      "body": [
+        {"op":"connect", "dst":2, "src":4},
+        {"op":"connect", "dst":3, "src":5}
+      ]
+    }
+  ]
+}

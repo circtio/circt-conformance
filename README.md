@@ -64,7 +64,7 @@ Add a new format identifier before changing the timing or numeric encoding.
 Every case supplies the language-neutral `build` request, the expected source
 labels and latch names, and a sequence of pin values. The matching
 [annotated FIRRTL files](construction/) are the exact replay inputs for
-FIRRTL 5.1.0 and `firtool-1.143.0`.
+FIRRTL 5.1.0 and `firtool-1.162.0`.
 
 | Top | Checked behavior |
 | --- | --- |
@@ -109,3 +109,35 @@ cargo run --locked --manifest-path packages/circt-host/Cargo.toml \
   -p circt-builder --example conformance -- packages/circt-conformance
 bundle exec ruby packages/circt-conformance/test/construction.rb
 ```
+
+## ChiselSim reference circuits
+
+The [typed adder](typed/adder.json) is a minimal v2 construction request.
+It distinguishes the wrapping sum from the full sum and leaves both output
+widths for inference. The [Scala sources](chisel) independently describe
+the behavior of typed Ruby designs in the integration workspace. ChiselSim
+runs the hardware under Verilator. The TSV traces preserve decimal integers
+including signed results. Each row represents one settled observation.
+For clocked circuits, the observation follows the rising edge.
+
+| Trace | Checks |
+| --- | --- |
+| `arithmetic` | Signed wrapping and growing math, mixed products, minimum signed value, shifts and parity |
+| `accumulate` | Register enable, priority of a later load, synchronous reset |
+| `records` | Nested bundles, MixedVec, Vec indexing, enum encodings and flipped handshakes |
+| `storage` | Masked writes, asynchronous reads and defined old/new synchronous collisions |
+| `utilities` | Population counts, encoders, reversal, bit patterns, fill and selection |
+| `fifo`, `bypass`, `sram` | Round-robin grants and queue timing under stalls, flush, flow and pipe settings |
+
+Run `chisel/reference --check` here with JDK 21, Coursier (`cs`), the
+pinned `firtool-1.162.0`, make, a C++ compiler and Verilator. The script uses
+Chisel 7.17.0, Scala 2.13.18 and its matching compiler plugin. It builds
+in an empty temporary directory and compares every generated file. Use
+`--write` only for an intentional reference change. Review the trace diff.
+
+From a built integration workspace, run
+`bundle exec ruby packages/circt-workspace/chisel.rb` to compare the
+Ruby generators on the reference simulator, interpreter, JIT, native
+compiler, Arcilator and Verilator. For a short check, prefix the command
+with `BACKENDS=ruby` and pass the trace name as the final argument.
+Consumers of the checked-in vectors need no Scala or Java installation.
