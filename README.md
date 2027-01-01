@@ -64,7 +64,10 @@ Add a new format identifier before changing the timing or numeric encoding.
 Every case supplies the language-neutral `build` request, the expected source
 labels and latch names, and a sequence of pin values. The matching
 [annotated FIRRTL files](construction/) are the exact replay inputs for
-FIRRTL 5.1.0 and `firtool-1.162.0`.
+FIRRTL 7.0.0 and `firtool-1.162.0`. The Rust check compares the normalized typed
+graph with both native request formats. The Ruby check runs the same vectors on
+`circt-sim-ruby`, a fresh Ruby compilation, the current fixtures and the
+[original FIRRTL 5.1 fixtures](construction/firrtl-5.1/).
 
 | Top | Checked behavior |
 | --- | --- |

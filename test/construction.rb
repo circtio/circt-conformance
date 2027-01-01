@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'json'
-require 'circt/dsl'
+require 'circt/sim/ruby'
 
 # Independent Ruby implementations. The reference path can run with an
 # empty PATH, no gems and no access to the native compiler.
@@ -93,13 +93,16 @@ module Construction
     payload = test.fetch(:request)
     name = payload.fetch(:top)
     result = CIRCT::NativeCore.request('build', payload)
+    raise "Wrong construction path for #{name}" unless result.fetch('construction') == 'circt.construction.v2'
+    previous = File.read(File.join(ROOT, 'construction', 'firrtl-5.1', "#{name}.fir"))
     expected = File.read(File.join(ROOT, 'construction', "#{name}.fir"))
     raise "#{name} changed FIRRTL" unless result.fetch('firrtl') == expected
     raise "#{name} changed source files" unless result.fetch('files') == test.fetch(:files)
     raise "#{name} changed latches" unless result.fetch('latches') == test.fetch(:latches)
 
-    [CIRCT.compile(component, frontend: :ruby, top: name, fresh: true),
-     CIRCT.compile(expected, frontend: :firrtl)].each do |unit|
+    generated = CIRCT.compile(component, frontend: :ruby, top: name, fresh: true)
+    raise "Wrong construction path for #{component}" unless generated.provenance.fetch('construction') == result.fetch('construction')
+    [generated, CIRCT.compile(expected, frontend: :firrtl), CIRCT.compile(previous, frontend: :firrtl)].each do |unit|
       CIRCT::Session.open(unit, backend: :interpreter) { |sim| CIRCT::Test.check(sim, test.fetch(:vectors)) }
     end
   end
@@ -123,7 +126,7 @@ module Construction
       component = const_get(name, false)
       reference(component, test.fetch(:vectors))
       compiled(component, test) unless RHDL.minimal_runtime?
-      puts "Verified #{name} on #{RHDL.minimal_runtime? ? 'Ruby' : 'Ruby, compiled DSL and native construction'}"
+      puts "Verified #{name} on #{RHDL.minimal_runtime? ? 'Ruby' : 'Ruby, compiled DSL and both FIRRTL generations'}"
     end
   end
 end

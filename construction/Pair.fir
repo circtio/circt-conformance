@@ -1,5 +1,5 @@
-FIRRTL version 5.1.0
-circuit Pair:%[[{"class":"firrtl.AttributeAnnotation","target":"~Pair|Mix","description":"circt_rb_param_v1_3_5_mask"}]]
+FIRRTL version 7.0.0
+circuit Pair: %[[{"class":"firrtl.AttributeAnnotation","target":"~Pair|Mix","description":"circt_rb_param_v1_3_5_mask"}]]
   public module Mix:
     input pair: UInt<4>[2]
     input key: UInt<4>

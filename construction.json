@@ -1,6 +1,6 @@
 {
   "format": "circt.conformance.construction.v1",
-  "firrtl": "5.1.0",
+  "firrtl": "7.0.0",
   "firtool": "firtool-1.162.0",
   "cases": [
     {

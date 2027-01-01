@@ -25,6 +25,9 @@ cases.each do |test|
   source = File.read(File.join(root, 'construction', "#{name}.fir"))
   raise "Invalid #{name} header" unless source.start_with?("FIRRTL version #{corpus.fetch(:firrtl)}\ncircuit #{name}:")
 
+  previous = File.read(File.join(root, 'construction', 'firrtl-5.1', "#{name}.fir"))
+  raise "Invalid previous #{name} header" unless previous.start_with?("FIRRTL version 5.1.0\ncircuit #{name}:")
+
   register = nil
   words = [17, 9, 27]
   clock = 0

@@ -1,5 +1,5 @@
-FIRRTL version 5.1.0
-circuit Accumulate:%[[{"class":"firrtl.transforms.DontTouchAnnotation","target":"~Accumulate|Accumulate>q_q"}]]
+FIRRTL version 7.0.0
+circuit Accumulate: %[[{"class":"firrtl.transforms.DontTouchAnnotation","target":"~Accumulate|Accumulate>q_q"}]]
   public module Accumulate:
     input clock: UInt<1>
     input rst_n: UInt<1>
