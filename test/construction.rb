@@ -94,7 +94,6 @@ module Construction
     name = payload.fetch(:top)
     result = CIRCT::NativeCore.request('build', payload)
     raise "Wrong construction path for #{name}" unless result.fetch('construction') == 'circt.construction.v2'
-    previous = File.read(File.join(ROOT, 'construction', 'firrtl-5.1', "#{name}.fir"))
     expected = File.read(File.join(ROOT, 'construction', "#{name}.fir"))
     raise "#{name} changed FIRRTL" unless result.fetch('firrtl') == expected
     raise "#{name} changed source files" unless result.fetch('files') == test.fetch(:files)
@@ -102,23 +101,17 @@ module Construction
 
     generated = CIRCT.compile(component, frontend: :ruby, top: name, fresh: true)
     raise "Wrong construction path for #{component}" unless generated.provenance.fetch('construction') == result.fetch('construction')
-    [generated, CIRCT.compile(expected, frontend: :firrtl), CIRCT.compile(previous, frontend: :firrtl)].each do |unit|
+    [generated, CIRCT.compile(expected, frontend: :firrtl)].each do |unit|
       CIRCT::Session.open(unit, backend: :interpreter) { |sim| CIRCT::Test.check(sim, test.fetch(:vectors)) }
     end
   end
 
   def run
     corpus = JSON.parse(File.read(File.join(ROOT, 'construction.json')), symbolize_names: true)
-    raise 'Unknown corpus format' unless corpus.fetch(:format) == 'circt.conformance.construction.v1'
+    raise 'Unknown corpus format' unless corpus.fetch(:format) == 'circt.conformance.construction.v2'
     unless RHDL.minimal_runtime?
       require 'circt/sim/rust'
       require 'circt/test'
-      fixture = JSON.parse(File.read(File.join(ROOT, 'specialization.json')))
-      raise 'Unknown specialization format' unless fixture.fetch('format') == 'circt.conformance.specialization.v1'
-
-      names = CIRCT::NativeCore.request('specialize', fixture.fetch('request')).fetch('names')
-      raise 'Changed specialization symbols' unless names == fixture.fetch('names')
-
       raise 'Unexpected firtool version' unless CIRCT::Verifier::RELEASE == corpus.fetch(:firtool)
     end
     corpus.fetch(:cases).each do |test|
@@ -126,7 +119,7 @@ module Construction
       component = const_get(name, false)
       reference(component, test.fetch(:vectors))
       compiled(component, test) unless RHDL.minimal_runtime?
-      puts "Verified #{name} on #{RHDL.minimal_runtime? ? 'Ruby' : 'Ruby, compiled DSL and both FIRRTL generations'}"
+      puts "Verified #{name} on #{RHDL.minimal_runtime? ? 'Ruby' : 'Ruby, compiled DSL and typed FIRRTL'}"
     end
   end
 end

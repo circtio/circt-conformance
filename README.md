@@ -60,14 +60,15 @@ Add a new format identifier before changing the timing or numeric encoding.
 
 ## Native construction
 
-[construction.json](construction.json) defines `circt.conformance.construction.v1`.
+[construction.json](construction.json) defines `circt.conformance.construction.v2`.
 Every case supplies the language-neutral `build` request, the expected source
 labels and latch names, and a sequence of pin values. The matching
 [annotated FIRRTL files](construction/) are the exact replay inputs for
-FIRRTL 7.0.0 and `firtool-1.162.0`. The Rust check compares the normalized typed
-graph with both native request formats. The Ruby check runs the same vectors on
-`circt-sim-ruby`, a fresh Ruby compilation, the current fixtures and the
-[original FIRRTL 5.1 fixtures](construction/firrtl-5.1/).
+FIRRTL 7.0.0 and `firtool-1.162.0`. The Rust check sends the same typed
+request through `Circuit::emit` and the host byte API. Both paths must agree
+exactly with the checked-in FIRRTL, source file list and latch names. The Ruby
+check runs the same vectors on the standalone interpreter, a fresh compilation
+of the generator and the saved FIRRTL.
 
 | Top | Checked behavior |
 | --- | --- |
@@ -76,19 +77,15 @@ graph with both native request formats. The Ruby check runs the same vectors on
 | `Store` | A 3-word initialized RAM, out-of-range addresses and writes on rising edges |
 | `Pair` | Hierarchy, vector ports, a specialized parameter and an omitted child input |
 
-Each request indexes expressions within a module, starting at zero. An
-expression can reference any earlier value. Literal and parameter values
-are decimal strings so clients can represent wide bit patterns exactly.
-`infix` checks the generator result width and inserts operand conversions.
-`binary` uses explicitly sized operands and an explicit result width.
-Every vector sets the listed input pins and checks the outputs after settling.
-A `commit` of `true` samples a rising edge before checking the outputs.
+Each request uses `circt.construction.v2`. Its ordered module-local items
+include ports, operations and instances. Operands reference earlier items by
+zero-based index. Literal values and elaborated integer bindings are decimal
+strings, preserving wide bit patterns. The graphs make hardware choices
+explicit. For example, `Store` checks the address against depth before
+narrowing, and `Pair` drives the omitted Ruby input with its default value.
 
-[`specialization.json`](specialization.json) fixes the symbol names of a
-hierarchy with two different leaf widths, a memory image and two parent
-bindings. The typed Rust API and the Ruby bridge check these names before
-running the construction cases. The fixture uses child-first indices so a
-frontend can supply the generator tree before generating any operations.
+Every vector sets the indicated pins and checks the outputs after settling.
+A `commit` of `true` samples a rising edge before checking outputs.
 
 The standalone oracle checks all 23 vectors using integer arithmetic and
 explicit clock transitions. Run it from this repository.

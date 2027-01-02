@@ -16,7 +16,7 @@ end
 
 root = File.expand_path('..', __dir__)
 corpus = JSON.parse(File.read(File.join(root, 'construction.json')), symbolize_names: true)
-raise 'Unknown construction format' unless corpus.fetch(:format) == 'circt.conformance.construction.v1'
+raise 'Unknown construction format' unless corpus.fetch(:format) == 'circt.conformance.construction.v2'
 cases = corpus.fetch(:cases)
 raise 'Missing construction cases' unless cases.map { |c| c.dig(:request, :top) }.sort == %w[Accumulate Arithmetic Pair Store]
 
@@ -25,8 +25,14 @@ cases.each do |test|
   source = File.read(File.join(root, 'construction', "#{name}.fir"))
   raise "Invalid #{name} header" unless source.start_with?("FIRRTL version #{corpus.fetch(:firrtl)}\ncircuit #{name}:")
 
-  previous = File.read(File.join(root, 'construction', 'firrtl-5.1', "#{name}.fir"))
-  raise "Invalid previous #{name} header" unless previous.start_with?("FIRRTL version 5.1.0\ncircuit #{name}:")
+  request = test.fetch(:request)
+  raise "Expected typed construction for #{name}" unless request.fetch(:format) == 'circt.construction.v2'
+  modules = request.fetch(:modules)
+  raise "Unknown top #{name}" unless modules.last.fetch(:name) == name
+  modules.each do |mod|
+    mod.fetch(:items).each { |item| item.fetch(:op) }
+    mod.fetch(:body).each { |action| action.fetch(:op) }
+  end
 
   register = nil
   words = [17, 9, 27]

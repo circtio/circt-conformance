@@ -9,11 +9,13 @@ circuit Arithmetic:
     output less: UInt<1>
     output signed_quotient: UInt<5>
     output remainder: UInt<5>
-    node _circt_23 = bits(b, 4, 0)
-    node _circt_32 = bits(b, 4, 0)
-    connect sum, add(pad(a, 8), b) @[math.rb 7:1]
-    connect quotient, bits(mux(orr(b), div(pad(a, 8), b), UInt<8>(0)), 4, 0)
-    connect shifted, bits(dshr(pad(a, 8), b), 4, 0)
-    connect less, lt(asSInt(a), asSInt(bits(b, 4, 0)))
-    connect signed_quotient, mux(orr(_circt_23), bits(asUInt(div(asSInt(a), asSInt(_circt_23))), 4, 0), UInt<5>(0))
-    connect remainder, mux(orr(_circt_32), asUInt(rem(asSInt(a), asSInt(_circt_32))), UInt<5>(0))
+    node _circt_14 = bits(b, 4, 0)
+    node _circt_15 = asSInt(a)
+    node _circt_16 = asSInt(_circt_14)
+    node _circt_18 = orr(_circt_14)
+    connect sum, add(a, b) @[math.rb 7:1]
+    connect quotient, mux(orr(b), div(a, b), UInt<5>(0))
+    connect shifted, dshr(a, b)
+    connect less, lt(_circt_15, _circt_16)
+    connect signed_quotient, mux(_circt_18, bits(asUInt(div(_circt_15, _circt_16)), 4, 0), UInt<5>(0))
+    connect remainder, mux(_circt_18, asUInt(rem(_circt_15, _circt_16)), UInt<5>(0))

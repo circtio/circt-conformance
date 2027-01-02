@@ -1,41 +1,54 @@
 {
-  "format": "circt.conformance.construction.v1",
+  "format": "circt.conformance.construction.v2",
   "firrtl": "7.0.0",
   "firtool": "firtool-1.162.0",
   "cases": [
     {
       "request": {
+        "format": "circt.construction.v2",
         "top": "Arithmetic",
-        "modules": [{
-          "name": "Arithmetic",
-          "ports": [
-            { "name": "a", "direction": "in", "width": 5 },
-            { "name": "b", "direction": "in", "width": 8 },
-            { "name": "sum", "direction": "out", "width": 9 },
-            { "name": "quotient", "direction": "out", "width": 5 },
-            { "name": "shifted", "direction": "out", "width": 5 },
-            { "name": "less", "direction": "out", "width": 1 },
-            { "name": "signed_quotient", "direction": "out", "width": 5 },
-            { "name": "remainder", "direction": "out", "width": 5 }
-          ],
-          "exprs": [
-            { "signal": [5, "a"] }, { "signal": [8, "b"] },
-            { "infix": [9, "+", 0, 1] },
-            { "infix": [5, "/", 0, 1] },
-            { "infix": [5, ">>", 0, 1] },
-            { "infix": [1, "slt", 0, 1] },
-            { "infix": [5, "divs", 0, 1] },
-            { "infix": [5, "mods", 0, 1] }
-          ],
-          "assigns": [
-            { "target": "sum", "expr": 2, "origin": ["math.rb", 7] },
-            { "target": "quotient", "expr": 3 },
-            { "target": "shifted", "expr": 4 },
-            { "target": "less", "expr": 5 },
-            { "target": "signed_quotient", "expr": 6 },
-            { "target": "remainder", "expr": 7 }
-          ]
-        }]
+        "modules": [
+          {
+            "name": "Arithmetic",
+            "public": true,
+            "items": [
+              {"op": "input", "name": "a", "type": {"kind": "uint", "width": 5}},
+              {"op": "input", "name": "b", "type": {"kind": "uint", "width": 8}},
+              {"op": "output", "name": "sum", "type": {"kind": "uint", "width": 9}, "loc": ["math.rb", 7]},
+              {"op": "output", "name": "quotient", "type": {"kind": "uint", "width": 5}},
+              {"op": "output", "name": "shifted", "type": {"kind": "uint", "width": 5}},
+              {"op": "output", "name": "less", "type": {"kind": "uint", "width": 1}},
+              {"op": "output", "name": "signed_quotient", "type": {"kind": "uint", "width": 5}},
+              {"op": "output", "name": "remainder", "type": {"kind": "uint", "width": 5}},
+              {"op": "prim", "name": "add", "args": [0, 1]},
+              {"op": "literal", "value": "0", "type": {"kind": "uint", "width": 5}},
+              {"op": "prim", "name": "orr", "args": [1]},
+              {"op": "prim", "name": "div", "args": [0, 1]},
+              {"op": "prim", "name": "mux", "args": [10, 11, 9]},
+              {"op": "prim", "name": "dshr", "args": [0, 1]},
+              {"op": "prim", "name": "bits", "args": [1], "params": [4, 0]},
+              {"op": "prim", "name": "asSInt", "args": [0]},
+              {"op": "prim", "name": "asSInt", "args": [14]},
+              {"op": "prim", "name": "lt", "args": [15, 16]},
+              {"op": "prim", "name": "orr", "args": [14]},
+              {"op": "prim", "name": "div", "args": [15, 16]},
+              {"op": "prim", "name": "asUInt", "args": [19]},
+              {"op": "prim", "name": "bits", "args": [20], "params": [4, 0]},
+              {"op": "prim", "name": "mux", "args": [18, 21, 9]},
+              {"op": "prim", "name": "rem", "args": [15, 16]},
+              {"op": "prim", "name": "asUInt", "args": [23]},
+              {"op": "prim", "name": "mux", "args": [18, 24, 9]}
+            ],
+            "body": [
+              {"op": "connect", "dst": 2, "src": 8, "loc": ["math.rb", 7]},
+              {"op": "connect", "dst": 3, "src": 12},
+              {"op": "connect", "dst": 4, "src": 13},
+              {"op": "connect", "dst": 5, "src": 17},
+              {"op": "connect", "dst": 6, "src": 22},
+              {"op": "connect", "dst": 7, "src": 25}
+            ]
+          }
+        ]
       },
       "files": ["math.rb"],
       "latches": [],
@@ -50,28 +63,38 @@
     },
     {
       "request": {
+        "format": "circt.construction.v2",
         "top": "Accumulate",
-        "modules": [{
-          "name": "Accumulate",
-          "ports": [
-            { "name": "clock", "direction": "in", "width": 1 },
-            { "name": "rst_n", "direction": "in", "width": 1 },
-            { "name": "en", "direction": "in", "width": 1 },
-            { "name": "d", "direction": "in", "width": 5 },
-            { "name": "q", "direction": "out", "width": 5 }
-          ],
-          "exprs": [
-            { "signal": [5, "q"] }, { "signal": [5, "d"] }, { "signal": [1, "en"] },
-            { "infix": [6, "+", 0, 1] }
-          ],
-          "processes": [{
-            "clock": "clock", "reset": "rst_n", "reset_kind": "async",
-            "reset_active_low": true, "reset_values": { "q": "5" },
-            "statements": [{ "when": { "condition": 2,
-              "then": [{ "assign": { "target": "q", "expr": 3, "origin": ["controls.rb", 12] } }]
-            } }]
-          }]
-        }]
+        "modules": [
+          {
+            "name": "Accumulate",
+            "public": true,
+            "items": [
+              {"op": "input", "name": "clock", "type": {"kind": "uint", "width": 1}},
+              {"op": "input", "name": "rst_n", "type": {"kind": "uint", "width": 1}},
+              {"op": "input", "name": "en", "type": {"kind": "uint", "width": 1}},
+              {"op": "input", "name": "d", "type": {"kind": "uint", "width": 5}},
+              {"op": "output", "name": "q", "type": {"kind": "uint", "width": 5}},
+              {"op": "prim", "name": "asClock", "args": [0]},
+              {"op": "prim", "name": "not", "args": [1]},
+              {"op": "prim", "name": "asAsyncReset", "args": [6]},
+              {"op": "literal", "value": "5", "type": {"kind": "uint", "width": 5}},
+              {"op": "reg", "name": "q_q", "type": {"kind": "uint", "width": 5}, "clock": 5, "reset": 7, "init": 8, "loc": ["controls.rb", 12]},
+              {"op": "prim", "name": "add_wrap", "args": [9, 3]},
+              {"op": "prim", "name": "mux", "args": [2, 10, 9]}
+            ],
+            "body": [
+              {"op": "connect", "dst": 4, "src": 9},
+              {"op": "connect", "dst": 9, "src": 11, "loc": ["controls.rb", 12]}
+            ],
+            "annotations": [
+              {
+                "kind": "dont_touch",
+                "signal": "q_q"
+              }
+            ]
+          }
+        ]
       },
       "files": ["controls.rb"],
       "latches": [],
@@ -87,24 +110,36 @@
     },
     {
       "request": {
+        "format": "circt.construction.v2",
         "top": "Store",
-        "modules": [{
-          "name": "Store",
-          "ports": [
-            { "name": "clock", "direction": "in", "width": 1 },
-            { "name": "we", "direction": "in", "width": 1 },
-            { "name": "addr", "direction": "in", "width": 3 },
-            { "name": "d", "direction": "in", "width": 5 },
-            { "name": "q", "direction": "out", "width": 5 }
-          ],
-          "memories": [{ "name": "words", "width": 5, "depth": 3, "initial_data": ["17", "9", "27"] }],
-          "exprs": [
-            { "signal": [3, "addr"] }, { "signal": [5, "d"] }, { "signal": [1, "we"] },
-            { "memory_read": [5, "words", 0] }
-          ],
-          "write_ports": [{ "memory": "words", "clock": "clock", "addr": 0, "data": 1, "enable": 2 }],
-          "assigns": [{ "target": "q", "expr": 3 }]
-        }]
+        "modules": [
+          {
+            "name": "Store",
+            "public": true,
+            "items": [
+              {"op": "input", "name": "clock", "type": {"kind": "uint", "width": 1}},
+              {"op": "input", "name": "we", "type": {"kind": "uint", "width": 1}},
+              {"op": "input", "name": "addr", "type": {"kind": "uint", "width": 3}},
+              {"op": "input", "name": "d", "type": {"kind": "uint", "width": 5}},
+              {"op": "output", "name": "q", "type": {"kind": "uint", "width": 5}},
+              {"op": "prim", "name": "asClock", "args": [0]},
+              {"op": "memory", "name": "words", "type": {"kind": "uint", "width": 5}, "depth": 3, "initial": ["17", "9", "27"]},
+              {"op": "literal", "value": "3", "type": {"kind": "uint", "width": 3}},
+              {"op": "prim", "name": "lt", "args": [2, 7]},
+              {"op": "prim", "name": "bits", "args": [2], "params": [1, 0]},
+              {"op": "literal", "value": "0", "type": {"kind": "uint", "width": 2}},
+              {"op": "prim", "name": "mux", "args": [8, 9, 10]},
+              {"op": "read", "memory": 6, "addr": 11, "enable": 8, "clock": 5},
+              {"op": "prim", "name": "and", "args": [8, 1]},
+              {"op": "write", "memory": 6, "addr": 11, "enable": 13, "clock": 5, "data": 3},
+              {"op": "literal", "value": "0", "type": {"kind": "uint", "width": 5}},
+              {"op": "prim", "name": "mux", "args": [8, 12, 15]}
+            ],
+            "body": [
+              {"op": "connect", "dst": 4, "src": 16}
+            ]
+          }
+        ]
       },
       "files": [],
       "latches": [],
@@ -120,33 +155,53 @@
     },
     {
       "request": {
+        "format": "circt.construction.v2",
         "top": "Pair",
         "modules": [
           {
             "name": "Mix",
-            "parameters": [["mask", "5"]],
-            "ports": [
-              { "name": "pair_0", "direction": "in", "width": 4, "aggregate": "pair", "member": 0 },
-              { "name": "pair_1", "direction": "in", "width": 4, "aggregate": "pair", "member": 1 },
-              { "name": "key", "direction": "in", "width": 4, "default": "5" },
-              { "name": "result", "direction": "out", "width": 4 }
+            "public": true,
+            "items": [
+              {"op": "input", "name": "pair", "type": {"kind": "vec", "length": 2, "element": {"kind": "uint", "width": 4}}},
+              {"op": "input", "name": "key", "type": {"kind": "uint", "width": 4}},
+              {"op": "output", "name": "result", "type": {"kind": "uint", "width": 4}},
+              {"op": "at", "arg": 0, "index": 0},
+              {"op": "at", "arg": 0, "index": 1},
+              {"op": "prim", "name": "add_wrap", "args": [3, 4]},
+              {"op": "prim", "name": "xor", "args": [5, 1]}
             ],
-            "exprs": [
-              { "signal": [4, "pair_0"] }, { "signal": [4, "pair_1"] },
-              { "infix": [5, "+", 0, 1] }, { "signal": [4, "key"] }, { "infix": [5, "^", 2, 3] }
+            "body": [
+              {"op": "connect", "dst": 2, "src": 6}
             ],
-            "assigns": [{ "target": "result", "expr": 4 }]
+            "annotations": [
+              {
+                "kind": "parameter",
+                "name": "mask",
+                "value": "5"
+              }
+            ]
           },
           {
             "name": "Pair",
-            "ports": [
-              { "name": "x", "direction": "in", "width": 4 },
-              { "name": "y", "direction": "in", "width": 4 },
-              { "name": "q", "direction": "out", "width": 4 }
+            "public": true,
+            "items": [
+              {"op": "input", "name": "x", "type": {"kind": "uint", "width": 4}},
+              {"op": "input", "name": "y", "type": {"kind": "uint", "width": 4}},
+              {"op": "output", "name": "q", "type": {"kind": "uint", "width": 4}},
+              {"op": "instance", "name": "mix", "module": "Mix"},
+              {"op": "field", "name": "pair", "arg": 3},
+              {"op": "at", "arg": 4, "index": 0},
+              {"op": "at", "arg": 4, "index": 1},
+              {"op": "field", "name": "key", "arg": 3},
+              {"op": "literal", "value": "5", "type": {"kind": "uint", "width": 4}},
+              {"op": "field", "name": "result", "arg": 3}
             ],
-            "instances": [{ "name": "mix", "module_name": "Mix",
-              "connections": { "pair_0": "x", "pair_1": "y", "result": "q" }
-            }]
+            "body": [
+              {"op": "connect", "dst": 5, "src": 0},
+              {"op": "connect", "dst": 6, "src": 1},
+              {"op": "connect", "dst": 7, "src": 8},
+              {"op": "connect", "dst": 2, "src": 9}
+            ]
           }
         ]
       },

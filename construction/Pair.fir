@@ -4,7 +4,7 @@ circuit Pair: %[[{"class":"firrtl.AttributeAnnotation","target":"~Pair|Mix","des
     input pair: UInt<4>[2]
     input key: UInt<4>
     output result: UInt<4>
-    connect result, bits(xor(add(pair[0], pair[1]), pad(key, 5)), 3, 0)
+    connect result, xor(tail(add(pair[0], pair[1]), 1), key)
 
   public module Pair:
     input x: UInt<4>

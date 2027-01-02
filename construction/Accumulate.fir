@@ -8,4 +8,4 @@ circuit Accumulate: %[[{"class":"firrtl.transforms.DontTouchAnnotation","target"
     output q: UInt<5>
     regreset q_q: UInt<5>, asClock(clock), asAsyncReset(not(rst_n)), UInt<5>(5) @[controls.rb 12:1]
     connect q, q_q
-    connect q_q, mux(en, bits(add(q_q, d), 4, 0), q_q) @[controls.rb 12:1]
+    connect q_q, mux(en, tail(add(q_q, d), 1), q_q) @[controls.rb 12:1]
